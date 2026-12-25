@@ -2,6 +2,6 @@
 
 int app_main(){
     //Prints Hello World every second
-    printf("Hello World");
+    printf("Hello World\n");
     return 0;
 }
