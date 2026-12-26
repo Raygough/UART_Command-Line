@@ -2,33 +2,19 @@
 #include <stdint.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "driver/uart.h"
 
-int app_main(){
-    //Output registers (0-31) W1TS
-    volatile uint32_t* led_high = (uint32_t * ) 0x3FF44008;
+#define BUFFER_SIZE 256
 
-    //Output registers (0-31) W1TC
-    volatile uint32_t* led_low = (uint32_t * ) 0x3FF4400C;
 
-    //Enable registers W1TS
-    volatile uint32_t* output_enable = (uint32_t * ) 0x3FF44024;
+void app_main(){
+    //Establishes UART (Universal Aschnychronous Reciever/Transmiter)
+    uart_port_t port_num = UART_0;
+    QueueHandle_t queue;
+    uart_driver_install(port_num, BUFFER_SIZE, 0, BUFFER_SIZE, &queue, 0);
 
-    int on = 1 << 2;
-    *output_enable = on;
 
     while(1){
-        //set led to high
-        *led_high = on;
-
-        //wait 1 second
-        vTaskDelay(pdMS_TO_TICKS(1000));
-
-        //set led to low
-        *led_low = on;
-
-        //wait 1 second
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        printf("ESP32-Shell> ");
     }
-
-    return 0;
 }
