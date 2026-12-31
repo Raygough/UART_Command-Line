@@ -4,7 +4,11 @@
 #include "freertos/task.h"
 #include "driver/uart.h"
 
+//Allows up to 256 Keys in our buffer
 #define BUFFER_SIZE 256
+
+//Longest command + '\0'
+#define LINE_SIZE 256
 
 
 void app_main(){
@@ -23,23 +27,33 @@ void app_main(){
     fflush(stdout);
 
     //"Line" for storing keys
-    char line[256];
+    char line[LINE_SIZE];
     int line_len = 0;
 
     //Read inputs from bare-metal shell
     while(1){
         //Reads keys from the buffer (stdin): UART port to use, address
         //of input key, number of bytes to expect, and time to wait for
-        //an input (1 second)
+        //an input (100 ms)
         int bytes_read = uart_read_bytes(port_num, &key, 1, pdMS_TO_TICKS(100));
+        
+        //Input could not be read
         if(bytes_read < 0){
             fprintf(stderr, "Could not read from stdin.\n");
         } else if (bytes_read == 0){
+            //no input
             continue;
         } else if (key == '\n'){
             continue;
+        } else if(key == '\b'){
+            if(line_len == 0){
+                continue;
+            } else {
+                printf("\b \b");
+                line_len--;
+            }
         } else {
-            //check if user pressed return
+            //check if user pressed return/enter
             if(key == '\r'){
                 line[line_len] = '\0';
                 printf("%c", '\n');
@@ -48,12 +62,17 @@ void app_main(){
                 line_len = 0;
                 fflush(stdout);
             } else {
-                line[line_len] = key;
-                line_len++;
-                //Prints each key as we type
-                printf("%c", key);
+            //something besides return
+                if((line_len + 1) <= LINE_SIZE){
+                    line[line_len] = key;
+                    line_len++;
+                    //Prints each key as we type
+                    printf("%c", key);
+                } else {
+                    printf("%c", key);
+                }
             }
         }
         fflush(stdout);
-    }
+    } 
 }
