@@ -3,12 +3,63 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/uart.h"
+#include <string.h>
 
 //Allows up to 256 Keys in our buffer
 #define BUFFER_SIZE 256
 
 //Longest command + '\0'
 #define LINE_SIZE 256
+
+//Token Struct for parser
+typedef struct {
+    char* tokens[3];
+    int token_count;
+} Token;
+
+//run commands
+int run_command(Token token){
+    if(token.token_count == 0){
+        return 1;
+    } else if(strcmp(token.tokens[0], "help") == 0){
+        printf("peek [address]\n");
+        printf("poke [address]\n");
+        return 0;
+    } else if (strcmp(token.tokens[0], "peek") == 0){
+        if(token.token_count != 2){
+            printf("Incorrect number of arguments: %d given\n", token.token_count);
+        } else {
+            printf("Peek!\n");
+            return 0;
+        }
+    } else if (strcmp(token.tokens[0], "poke") == 0) {
+        if(token.token_count != 3){
+            printf("Incorrect number of arguments: %d given\n", token.token_count);
+        } else {
+            printf("Poke!\n");
+            return 0;
+        }
+    } else {
+        printf("Unknown Command: %s\n", token.tokens[0]);
+        return 1;
+    }
+    return 0;
+}
+
+//Splits our line into seperate tokens
+Token parser(char* line){
+    Token token_container;
+    token_container.token_count = 0;
+
+    char* token = strtok(line, " ,;");
+        while(token != NULL){
+            token_container[token_container.token_count] = token;
+            token_container.token_count++;
+            token = strtok(NULL, " ,;");
+        }
+    return token_container;
+    }
+}
 
 
 void app_main(){
@@ -57,18 +108,17 @@ void app_main(){
             if(key == '\r'){
                 line[line_len] = '\0';
                 printf("%c", '\n');
-                printf("You typed: %s\n", line);
+                Token tokens = parser(line);
+                run_command(tokens);
                 printf("ESP32-Shell> ");
                 line_len = 0;
                 fflush(stdout);
             } else {
             //something besides return
-                if((line_len + 1) <= LINE_SIZE){
+                if((line_len + 1) < LINE_SIZE){
                     line[line_len] = key;
                     line_len++;
                     //Prints each key as we type
-                    printf("%c", key);
-                } else {
                     printf("%c", key);
                 }
             }
