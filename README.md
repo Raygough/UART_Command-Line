@@ -1,6 +1,6 @@
 # ESP32 Hardware Debugger Shell
 
-A command-line shell that runs on UART (universal asynchronous receiver-transmitter) and lets you modify hardware register address by typing commands, without a breadboard. 
+A command-line shell that runs on an ESP32 through UART (universal asynchronous receiver-transmitter protocol) and lets you modify hardware register address by typing commands, without reflashing. 
 
 <!-- Your video or GIF of the LED turning on -->
 
@@ -23,7 +23,7 @@ peek 3ff44004       reads value from output register (OFF -> 0)
 ## How it works
 Each input to the shell is a `key`, a single character. combinations of keys are stored in a `line`
 (max 255 keys). That line is processed through a `parser` that extracts the shell command and any subsequent
-values entered. Based on the command given (peek or poke) we read of write at the address the shell was given
+values entered. Based on the command given (peek or poke) we read or write at the address the shell was given
 to look at or modify GPIO registers on the ESP32. 
 
 ## Build and run
@@ -45,7 +45,7 @@ PlatformIO downloads ESP-IDF and the compiler on the first build.
 
 ## What I learned
 1. Verifiying valid address with strtoul
-2. Blinking the EPS32's LED from my shell rather than through a breadboard
+2. Blinking the ESP32's LED from my shell rather than through a breadboard
 
 ## Next steps
 - [ ] Replace ESP-IDF's UART driver with my own interrupt and ring buffer
